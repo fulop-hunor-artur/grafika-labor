@@ -26,9 +26,16 @@ void main()
     float specularStrength = 0.6;
     vec3 viewDir = normalize(uViewPos - outWorldPosition);
     vec3 reflectDir = reflect(-lightDir, norm);
-    float spec = pow(max(dot(viewDir, reflectDir), 0.0), uShininess);
 
-    vec3 result = (ambient + diffuse + spec) * outCol.rgb;
+    float spec = 0.0;
+    if (diff > 0.0)
+    {
+        float denom = max(max(dot(norm, viewDir), 0.0), diff);
+        spec = pow(max(dot(viewDir, reflectDir), 0.0), uShininess) / max(denom, 0.0001);
+    }
+    vec3 specular = specularStrength * spec * uLightColor;
+
+    vec3 result = (ambient + diffuse + specular) * outCol.rgb;
 
     FragColor = vec4(result, outCol.w);
 }

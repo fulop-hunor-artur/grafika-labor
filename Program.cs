@@ -20,6 +20,8 @@ namespace GrafikaSzeminarium
 
         private static ModelObjectDescriptor cube;
 
+        private static ModelObjectDescriptor teapot;
+
         private static CameraDescriptor camera = new CameraDescriptor();
 
         private static CubeArrangementModel cubeArrangementModel = new CubeArrangementModel();
@@ -35,7 +37,7 @@ namespace GrafikaSzeminarium
 
         private const string ShinenessVariableName = "uShininess";
 
-        private static float shininess = 50;
+        private static float shininess = 40;
 
         private static uint program;
 
@@ -58,6 +60,7 @@ namespace GrafikaSzeminarium
         private static void GraphicWindow_Closing()
         {
             cube.Dispose();
+            teapot.Dispose();
             Gl.DeleteProgram(program);
         }
 
@@ -83,11 +86,12 @@ namespace GrafikaSzeminarium
             imGuiController = new ImGuiController(Gl, graphicWindow, inputContext);
 
             cube = ModelObjectDescriptor.CreateCube(Gl);
+            teapot = ObjectResourceReader.CreateObjectFromResource(Gl, "teapot.obj");
 
             Gl.ClearColor(System.Drawing.Color.White);
-            
-            Gl.Enable(EnableCap.CullFace);
-            Gl.CullFace(TriangleFace.Back);
+
+            //Gl.Enable(EnableCap.CullFace);
+            //Gl.CullFace(TriangleFace.Back);
 
             Gl.Enable(EnableCap.DepthTest);
             Gl.DepthFunc(DepthFunction.Lequal);
@@ -186,7 +190,7 @@ namespace GrafikaSzeminarium
             Gl.UseProgram(program);
 
             SetUniform3(LightColorVariableName, new Vector3(1f, 1f, 1f));
-            SetUniform3(LightPositionVariableName, new Vector3(0f, 1.2f, 0f));
+            SetUniform3(LightPositionVariableName, new Vector3(0f, 1.5f, 0f));
             SetUniform3(ViewPositionVariableName, new Vector3(camera.Position.X, camera.Position.Y, camera.Position.Z));
             SetUniform1(ShinenessVariableName, shininess);
 
@@ -197,9 +201,9 @@ namespace GrafikaSzeminarium
             SetMatrix(projectionMatrix, ProjectionMatrixVariableName);
 
 
-            var modelMatrixCenterCube = Matrix4X4.CreateScale((float)cubeArrangementModel.CenterCubeScale);
-            SetModelMatrix(modelMatrixCenterCube);
-            DrawModelObject(cube);
+            var modelMatrixCenterTeapot = Matrix4X4.CreateScale((float)cubeArrangementModel.CenterCubeScale);
+            SetModelMatrix(modelMatrixCenterTeapot);
+            DrawModelObject(teapot);
 
             Matrix4X4<float> diamondScale = Matrix4X4.CreateScale(0.25f);
             Matrix4X4<float> rotx = Matrix4X4.CreateRotationX((float)Math.PI / 4f);
@@ -213,7 +217,7 @@ namespace GrafikaSzeminarium
 
             //ImGuiNET.ImGui.ShowDemoWindow();
             ImGuiNET.ImGui.Begin("Lighting", ImGuiNET.ImGuiWindowFlags.AlwaysAutoResize | ImGuiNET.ImGuiWindowFlags.NoCollapse);
-            ImGuiNET.ImGui.SliderFloat("Shininess", ref shininess, 5, 100);
+            ImGuiNET.ImGui.SliderFloat("Shininess", ref shininess, 1, 200);
             ImGuiNET.ImGui.End();
 
             imGuiController.Render();
