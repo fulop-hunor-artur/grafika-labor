@@ -10,6 +10,8 @@ namespace GrafikaSzeminarium
         {
             List<float[]> objVertices = new List<float[]>();
             List<int[]> objFaces = new List<int[]>();
+            List<float[]> objNormals = new List<float[]>();
+            List<int[]?> objFaceNormalIds = new List<int[]?>();
 
             string fullResourceName = typeof(ObjectResourceReader).Assembly.GetName().Name + ".Resources." + resourceName;
             using (var objStream = typeof(ObjectResourceReader).Assembly.GetManifestResourceStream(fullResourceName)
@@ -36,12 +38,28 @@ namespace GrafikaSzeminarium
                             break;
                         case "f":
                             int[] face = new int[3];
-                            for (int i = 0; i < face.Length; ++i)
-                                face[i] = int.Parse(lineData[i], CultureInfo.InvariantCulture);
+                            int[] normals = new int[3];
+                            bool hadNormals = false;
+                            for (int i = 0; i < face.Length; ++i) {
+                                string[] tokens = lineData[i].Split("/");
+                                face[i] = int.Parse(tokens[0], CultureInfo.InvariantCulture);
+                                if (tokens.Length >= 3 && tokens[2].Length > 0) {
+                                    normals[i] = int.Parse(tokens[2], CultureInfo.InvariantCulture);
+                                    hadNormals = true;
+                                }
+                            }
                             objFaces.Add(face);
+                            objFaceNormalIds.Add(hadNormals ? normals : null);
+                            break;
+                        case "vn":
+                            float[] normal = new float[3];
+                            for (int i = 0; i < normal.Length; ++i)
+                                normal[i] = float.Parse(lineData[i], CultureInfo.InvariantCulture);
+                            objNormals.Add(normal);
                             break;
                         default:
-                            throw new Exception("Unhandled obj structure.");
+                            break;
+                            //throw new Exception("Unhandled obj structure.");
                     }
                 }
             }
@@ -49,10 +67,12 @@ namespace GrafikaSzeminarium
             List<ObjVertexTransformationData> vertexTransformations = new List<ObjVertexTransformationData>();
             foreach (var objVertex in objVertices)
             {
-                vertexTransformations.Add(new ObjVertexTransformationData(
+                var transform = new ObjVertexTransformationData(
                     new Vector3D<float>(objVertex[0], objVertex[1], objVertex[2]),
                     Vector3D<float>.Zero,
-                    0));
+                    0);
+
+                vertexTransformations.Add(transform);
             }
 
             foreach (var objFace in objFaces)
@@ -70,6 +90,12 @@ namespace GrafikaSzeminarium
                     c.UpdateNormalWithContributionFromAFace(normal);
                 }
             }
+
+            foreach (var normalIndexes in objFaceNormalIds) {
+                if (normalIndexes != null) { 
+                    
+                }
+            } 
 
             List<float> glVertices = new List<float>();
             List<float> glColors = new List<float>();

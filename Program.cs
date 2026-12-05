@@ -20,7 +20,7 @@ namespace GrafikaSzeminarium
 
         private static ModelObjectDescriptor cube;
 
-        private static ModelObjectDescriptor teapot;
+        private static ModelObjectDescriptor scythe;
 
         private static CameraDescriptor camera = new CameraDescriptor();
 
@@ -60,7 +60,7 @@ namespace GrafikaSzeminarium
         private static void GraphicWindow_Closing()
         {
             cube.Dispose();
-            teapot.Dispose();
+            scythe.Dispose();
             Gl.DeleteProgram(program);
         }
 
@@ -86,7 +86,7 @@ namespace GrafikaSzeminarium
             imGuiController = new ImGuiController(Gl, graphicWindow, inputContext);
 
             cube = ModelObjectDescriptor.CreateCube(Gl);
-            teapot = ObjectResourceReader.CreateObjectFromResource(Gl, "teapot.obj");
+            scythe = ObjectResourceReader.CreateObjectFromResource(Gl, "Scythe.obj");
 
             Gl.ClearColor(System.Drawing.Color.White);
 
@@ -203,7 +203,7 @@ namespace GrafikaSzeminarium
 
             var modelMatrixCenterTeapot = Matrix4X4.CreateScale((float)cubeArrangementModel.CenterCubeScale);
             SetModelMatrix(modelMatrixCenterTeapot);
-            DrawModelObject(teapot);
+            DrawModelObject(scythe);
 
             Matrix4X4<float> diamondScale = Matrix4X4.CreateScale(0.25f);
             Matrix4X4<float> rotx = Matrix4X4.CreateRotationX((float)Math.PI / 4f);
